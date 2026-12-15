@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подземелье и пельмени — D21</title>
+<link rel="stylesheet" href="/static/xterm.css">
+<style>
+  :root{
+    --bg:#000; --fg:#e6e6e6; --accent:#ffd75f; --dim:#7a7a7a;
+    --border:#242424; --panel:#0a0a0a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:ui-monospace,"DejaVu Sans Mono","JetBrains Mono",Consolas,Menlo,monospace;
+    display:flex;flex-direction:column;height:100vh;overflow:hidden;position:fixed;left:0;top:0;width:100%;
+  }
+  header{
+    flex:0 0 auto;display:flex;align-items:center;gap:12px;
+    padding:10px 16px;border-bottom:1px solid var(--border);
+    background:linear-gradient(#080808,#000);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:#333}
+  .dot.on{background:#39d353;box-shadow:0 0 8px #39d35388}
+  .dot.off{background:#e5534b}
+  h1{font-size:13px;font-weight:600;letter-spacing:.07em;margin:0;color:var(--accent)}
+  h1 .tag{color:#7a7a7a;font-weight:500;letter-spacing:.04em;margin-left:6px}
+  .status{font-size:12px;color:var(--dim);margin-left:auto;display:flex;align-items:center;gap:8px}
+  button{
+    background:#111;color:var(--fg);border:1px solid var(--border);
+    border-radius:6px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;
+  }
+  button:hover{background:#191919;border-color:#3a3a3a}
+  button:active{transform:translateY(1px)}
+  #storyWindow{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;margin:6px 8px;border:1px solid #444;border-radius:6px;overflow:hidden;background:#000}
+  .storybar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 7px;background:#151515;border-bottom:1px solid #333;color:#bcbcbc;font-size:11px}
+  .storybar span{flex:1;min-width:0}
+  .storybar button{padding:4px 9px;font-size:12px}
+  #term{flex:1 1 auto;min-height:0;min-width:0;overflow:hidden;padding:6px 8px;background:#000;touch-action:none}
+  .xterm{height:100%}
+  .xterm-viewport{background:#000 !important}
+  .xterm-viewport::-webkit-scrollbar{width:10px}
+  .xterm-viewport::-webkit-scrollbar-thumb{background:#222;border-radius:5px}
+  #mobileInput { display:none; }
+  @media (pointer: coarse) {
+    body { height: 100dvh; }
+    header { padding: 7px 10px; }
+    h1 { font-size: 11px; letter-spacing: 0; }
+    h1 .tag, footer { display: none; }
+    #storyWindow { margin:4px; }
+    .storybar { padding:3px 5px; }
+    #term { padding: 4px; }
+    #mobileInput { display:flex; gap:8px; padding:8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background:#0a0a0a; border-top:1px solid #242424; }
+    #mobileInput input { min-width:0; flex:1; color:#eee; background:#171717; border:1px solid #444; border-radius:6px; padding:9px; font-size:16px; }
+    #mobileInput button { font-size:14px; padding:9px 15px; color:#ffd75f; }
+  }
+  footer{
+    flex:0 0 auto;padding:6px 16px;border-top:1px solid var(--border);
+    font-size:11px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;
+    background:#050505;
+  }
+  @media (pointer: coarse) { footer { display:none; } }
+  kbd{background:#151515;border:1px solid #2a2a2a;border-bottom-width:2px;
+      border-radius:4px;padding:1px 5px;font-size:10px;color:#bbb}
+  #journalDialog { position:fixed; inset:0; z-index:10; display:none; background:#000c; padding:16px; }
+  #journalDialog.open { display:flex; align-items:center; justify-content:center; }
+  #journalBox { display:flex; flex-direction:column; width:min(640px,100%); max-height:85dvh; background:#111; border:1px solid #786639; border-radius:10px; padding:16px; box-shadow:0 14px 50px #000; }
+  #journalHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  #journalHead h2 { font-size:17px; color:var(--accent); margin:0; }
+  #journalEntries { overflow-y:auto; overscroll-behavior:contain; line-height:1.5; font-size:13px; padding:0 0 0 24px; color:#e6dfcd; }
+  #journalEntries li { padding:8px 0; border-bottom:1px solid #29251c; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #journalEmpty { color:#999; font-size:13px; }
+  .overlay{
+    position:fixed;inset:0;background:#000000ee;display:none;
+    place-items:center;text-align:center;padding:24px;
+  }
+  .overlay.show{display:grid}
+  .overlay .box{max-width:420px}
+  .overlay h2{color:var(--accent);font-size:16px;margin:0 0 10px}
+  .overlay p{color:var(--dim);font-size:13px;line-height:1.5;margin:0 0 18px}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>🎲 ПОДЗЕМЕЛЬЕ И ПЕЛЬМЕНИ <span class="tag">d21</span></h1>
+  <div class="status">
+    <span id="connState">подключаюсь…</span>
+    <button id="restart" title="Вернуться в главное меню">☰ Меню</button>
+  </div>
+</header>
+
+<section id="storyWindow" aria-label="Текст игры">
+  <div class="storybar"><span>Текст игры · листай вверх и вниз</span>
+    <button type="button" id="journalOpen" title="Открыть блокнот (Alt)">📓 Блокнот</button>
+    <button type="button" id="downloadHtml" title="Скачать HTML-файл игры">↓ HTML</button>
+    <button type="button" id="storyUp" aria-label="Прокрутить текст вверх">↑</button>
+    <button type="button" id="storyDown" aria-label="Прокрутить текст вниз">↓</button>
+    <button type="button" id="storyLatest" aria-label="Перейти к текущему тексту">В конец</button>
+  </div>
+  <div id="term"></div>
+</section>
+
+<form id="mobileInput" autocomplete="off">
+  <input id="mobileText" aria-label="Ответ для игры" placeholder="Имя, число или ответ" enterkeyhint="send" autocomplete="off" autocapitalize="sentences">
+  <button type="submit">Ввод ↵</button>
+</form>
+
+<div id="journalDialog" role="dialog" aria-modal="true" aria-labelledby="journalTitle" aria-hidden="true">
+  <div id="journalBox">
+    <div id="journalHead"><h2 id="journalTitle">📓 Блокнот героя</h2><button type="button" id="journalClose">Закрыть ✕</button></div>
+    <p id="journalEmpty">Здесь появятся важные события и решения твоего героя. Начни новую игру!</p>
+    <ol id="journalEntries" aria-live="polite"></ol>
+  </div>
+</div>
+<footer>
+  <span>Блокнот: <kbd>Alt</kbd></span>
+  <span>Ввод: <kbd>Enter</kbd> — подтвердить, цифры — выбор пункта</span>
+  <span id="themeHint">Тема: тёмная</span>
+  <span>Прокрутка: колесо, <kbd>PageUp</kbd>/<kbd>PageDown</kbd>, <kbd>Shift</kbd>+стрелки</span>
+  <span>Полный экран: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></span>
+  <span id="resizeHint" style="display:none;color:#ffd75f">
+    окно изменилось — <button id="resizeRestart" style="padding:2px 8px">перезапустить под новую ширину</button>
+  </span>
+</footer>
+
+<script src="/static/xterm.js"></script>
+<script src="/static/xterm-addon-fit.js"></script>
+<script>
+(() => {
+  // При скачивании в HTML подставляется адрес работающего сервера.
+  const serverOrigin = location.protocol === "file:" ? "__STANDALONE_SERVER_ORIGIN__" : location.origin;
+  const term = new Terminal({
+    cursorBlink: true,
+    cursorStyle: "bar",
+    fontFamily: 'ui-monospace, "DejaVu Sans Mono", Consolas, Menlo, monospace',
+    fontSize: 13,
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    scrollback: 8000,
+    scrollOnUserInput: false,
+    allowProposedApi: true,
+    theme: {
+      background: "#000000",
+      foreground: "#e6e6e6",
+      cursor: "#ffd75f",
+      cursorAccent: "#000000",
+      selectionBackground: "#2a2a2a",
+      black: "#1a1a1a",
+      red: "#e06c75",
+      green: "#98c379",
+      yellow: "#e5c07b",
+      blue: "#61afef",
+      magenta: "#c678dd",
+      cyan: "#56b6c2",
+      white: "#e6e6e6",
+      brightBlack: "#5c6370",
+      brightRed: "#ff5f5f",
+      brightGreen: "#a6e22e",
+      brightYellow: "#ffd75f",
+      brightBlue: "#7aa2f7",
+      brightMagenta: "#d18ee8",
+      brightCyan: "#5fd7ff",
+      brightWhite: "#ffffff"
+    }
+  });
+
+  const journalDialog = document.getElementById("journalDialog");
+  const journalEntries = document.getElementById("journalEntries");
+  const journalEmpty = document.getElementById("journalEmpty");
+  function clearJournal() { journalEntries.replaceChildren(); journalEmpty.hidden = false; }
+  function toggleJournal(open) {
+    journalDialog.classList.toggle("open", open);
+    journalDialog.setAttribute("aria-hidden", String(!open));
+    if (open) document.getElementById("journalClose").focus();
+    else if (!matchMedia("(pointer: coarse)").matches) term.focus();
+  }
+  document.getElementById("journalOpen").onclick = () => toggleJournal(true);
+  document.getElementById("journalClose").onclick = () => toggleJournal(false);
+  journalDialog.addEventListener("click", e => { if (e.target === journalDialog) toggleJournal(false); });
+  // Alt отдельно открывает блокнот; сочетания Alt+клавиша не перехватываются.
+  let altOnly = false;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Alt" && !e.repeat && !e.ctrlKey && !e.shiftKey && !e.metaKey) { altOnly = true; e.preventDefault(); }
+    else if (e.key !== "Alt") altOnly = false;
+    if (e.key === "Escape" && journalDialog.classList.contains("open")) { toggleJournal(false); e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener("keyup", e => {
+    if (e.key === "Alt") {
+      if (altOnly) { toggleJournal(!journalDialog.classList.contains("open")); e.preventDefault(); e.stopPropagation(); }
+      altOnly = false;
+    }
+  }, true);
+  window.addEventListener("blur", () => { altOnly = false; });
+  // События журнала идут внутри вывода партии и восстанавливаются при переподключении.
+  term.parser.registerOscHandler(7777, payload => {
+    try {
+      const event = JSON.parse(payload);
+      if (event.reset) clearJournal();
+      if (typeof event.entry === "string") {
+        const item = document.createElement("li"); item.textContent = event.entry;
+        journalEntries.appendChild(item); journalEmpty.hidden = true;
+      }
+    } catch (_) { /* игнорируем повреждённое событие */ }
+    return true;
+  });
+
+  // ---- прокрутка вверх/вниз: колесо мыши, PageUp/PageDown, Shift+стрелки ----
+  const SCROLL_STEP = 3;
+  document.getElementById("term").addEventListener("wheel", (e) => {
+    // Внутри приложения прокручиваем историю терминала.
+    const lines = e.deltaMode === 0 ? Math.round(e.deltaY / 30) : e.deltaY;
+    if (lines > 0) term.scrollLines(Math.max(1, lines * SCROLL_STEP));
+    else term.scrollLines(Math.min(-1, lines * SCROLL_STEP));
+    e.preventDefault();
+  }, { passive: false });
+
+  document.getElementById("storyUp").addEventListener("click", () => term.scrollLines(-5));
+  document.getElementById("storyDown").addEventListener("click", () => term.scrollLines(5));
+  document.getElementById("storyLatest").addEventListener("click", () => term.scrollToBottom());
+
+  // Касание управляет именно текстовым окном, а не страницей целиком.
+  let touchY = null, touchRemainder = 0;
+  const storyArea = document.getElementById("term");
+  storyArea.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) { touchY = e.touches[0].clientY; touchRemainder = 0; }
+  }, {passive: true});
+  storyArea.addEventListener("touchmove", (e) => {
+    if (touchY === null || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY;
+    touchRemainder += touchY - y;
+    touchY = y;
+    const lines = Math.trunc(touchRemainder / 16);
+    if (lines) { term.scrollLines(lines); touchRemainder -= lines * 16; }
+    e.preventDefault();
+  }, {passive: false});
+  storyArea.addEventListener("touchend", () => { touchY = null; }, {passive: true});
+  storyArea.addEventListener("touchcancel", () => { touchY = null; }, {passive: true});
+
+  document.addEventListener("keydown", (e) => {
+    // PageUp/PageDown листают историю, не отправляя их в игру.
+    if (e.key === "PageUp") { term.scrollPages(-1); e.preventDefault(); }
+    else if (e.key === "PageDown") { term.scrollPages(1); e.preventDefault(); }
+    else if (e.key === "Home" && e.shiftKey) { term.scrollToTop(); e.preventDefault(); }
+    else if (e.key === "End" && e.shiftKey) { term.scrollToBottom(); e.preventDefault(); }
+    else if (e.shiftKey && e.key === "ArrowUp") { term.scrollLines(-SCROLL_STEP); e.preventDefault(); }
+    else if (e.shiftKey && e.key === "ArrowDown") { term.scrollLines(SCROLL_STEP); e.preventDefault(); }
+  });
+
+  // xterm сам следует за выводом, пока просмотр находится внизу.
+  // Не вызываем scrollToBottom при каждом сообщении или нажатии Enter:
+  // это сбрасывало ручную прокрутку и заставляло текст прыгать.
+
+  const fitAddon = new FitAddon.FitAddon();
+  term.loadAddon(fitAddon);
+  term.open(document.getElementById("term"));
+
+  // Подгоняем сетку терминала под окно (и под мобильные экраны).
+  function fit() {
+    try { fitAddon.fit(); } catch (e) {}
+  }
+  fit();
+  requestAnimationFrame(fit);
+  window.addEventListener("orientationchange", () => setTimeout(fit, 250));
+  const mobile = matchMedia("(pointer: coarse)");
+  if (!mobile.matches) term.focus();
+
+  const dot = document.getElementById("dot");
+  const connState = document.getElementById("connState");
+  // Идентификатор хранится только в этой вкладке, не в публичной ссылке.
+  function newSessionId() {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+  }
+  // Секретный ключ сохранения живёт в этом браузере, отдельно от вкладки.
+  let saveId = localStorage.getItem("dnd-save-id");
+  if (!saveId || !/^[a-f0-9]{48}$/.test(saveId)) { saveId = newSessionId(); localStorage.setItem("dnd-save-id", saveId); }
+  let sessionId = sessionStorage.getItem("dnd-session-id") || newSessionId();
+  sessionStorage.setItem("dnd-session-id", sessionId);
+  let hadSession = sessionStorage.getItem("dnd-had-session") === "1";
+  let retryTimer = null;
+  let retryDelay = 1000;
+  let lastPong = 0;
+  let ws = null;
+  let alive = false;
+  let decoder = new TextDecoder();
+  let pendingEscape = "";
+  let outputQueue = Promise.resolve();
+  let outputGeneration = 0;
+  let firstClear = true;
+
+  function writeTerminal(data) {
+    return new Promise(resolve => term.write(data, resolve));
+  }
+
+  function archiveVisibleText() {
+    // baseY указывает на текущий экран, даже когда игрок читает историю.
+    const buffer = term.buffer.active;
+    for (let rows = term.rows; rows > 0; rows--) {
+      const line = buffer.getLine(buffer.baseY + rows - 1);
+      if (line && line.translateToString(true).trim()) {
+        return `\x1b[${term.rows};1H` + "\r\n".repeat(rows);
+      }
+    }
+    return "";
+  }
+
+  function writeGameText(text) {
+    // Сохраняем старый экран в истории, прежде чем игра очистит терминал.
+    // Команда очистки может прийти частями в соседних пакетах WebSocket.
+    text = pendingEscape + text;
+    pendingEscape = "";
+    const clear = "\x1b[2J";
+    for (let n = Math.min(clear.length - 1, text.length); n > 0; n--) {
+      if (text.endsWith(clear.slice(0, n))) {
+        pendingEscape = text.slice(-n); text = text.slice(0, -n); break;
+      }
+    }
+    const parts = text.split(clear);
+    // xterm обрабатывает вывод асинхронно. Перед очисткой ждём готовности буфера.
+    const generation = outputGeneration;
+    outputQueue = outputQueue.then(async () => {
+      for (let i = 0; i < parts.length; i++) {
+        if (generation !== outputGeneration) return;
+        // До первого экрана выводится только служебный статус базы данных.
+        const prefix = i === 0 ? "" : (firstClear ? "" : archiveVisibleText()) + clear;
+        if (i > 0) firstClear = false;
+        if (prefix || parts[i]) await writeTerminal(prefix + parts[i]);
+      }
+    });
+  }
+
+  function scheduleReconnect() {
+    if (retryTimer) return;
+    dot.className = "dot off";
+    connState.textContent = "переподключение…";
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      connect();
+    }, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, 15000);
+  }
+
+  function connect() {
+    if (ws && ws.readyState <= 1) return;
+    clearTimeout(retryTimer); retryTimer = null;
+    dot.className = "dot off";
+    connState.textContent = "подключение…";
+    const socketUrl = new URL("/ws", serverOrigin);
+    socketUrl.protocol = socketUrl.protocol === "https:" ? "wss:" : "ws:";
+    const socket = new WebSocket(socketUrl);
+    ws = socket;
+    socket.binaryType = "arraybuffer";
+
+    socket.onopen = () => {
+      if (ws !== socket) return;
+      lastPong = Date.now();
+      socket.send(JSON.stringify({ type: "hello", session: sessionId, save_id: saveId, rows: term.rows, cols: term.cols }));
+    };
+
+    socket.onmessage = (ev) => {
+      if (ws !== socket) return;
+      if (typeof ev.data === "string") {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "pong") { lastPong = Date.now(); return; }
+          if (msg.type === "ready") {
+            // Восстановленный сервер пришлёт предыдущий вывод до новых событий.
+            clearJournal();
+            term.reset(); decoder = new TextDecoder(); pendingEscape = ""; outputGeneration++; firstClear = true;
+            term.write("\x1b[2J\x1b[H");
+            alive = true; retryDelay = 1000; lastPong = Date.now();
+            dot.className = "dot on";
+            if (hadSession && !msg.resumed) {
+              connState.textContent = "предыдущая партия недоступна — начата новая";
+              setTimeout(() => { if (ws === socket && alive) connState.textContent = "онлайн"; }, 10000);
+            } else {
+              connState.textContent = "онлайн";
+            }
+            hadSession = true; sessionStorage.setItem("dnd-had-session", "1");
+            if (!mobile.matches) term.focus();
+            return;
+          }
+        } catch (e) { /* обычный текст */ }
+        writeGameText(ev.data);
+      } else {
+        writeGameText(decoder.decode(new Uint8Array(ev.data), {stream: true}));
+      }
+    };
+
+    socket.onclose = () => {
+      if (ws !== socket) return; // Закрытие старого сокета после перезапуска.
+      ws = null;
+      alive = false;
+      scheduleReconnect();
+    };
+    socket.onerror = () => { /* onclose запланирует переподключение */ };
+  }
+
+  // Пакеты поддерживают связь при бездействии и обнаруживают оборванный канал.
+  setInterval(() => {
+    if (!ws || ws.readyState !== 1) return;
+    if (Date.now() - lastPong > 65000) { ws.close(); return; }
+    ws.send(JSON.stringify({ type: "ping" }));
+  }, 20000);
+  window.addEventListener("online", () => { if (!alive) { clearTimeout(retryTimer); retryTimer = null; connect(); } });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (ws && ws.readyState === 1 && Date.now() - lastPong > 65000) ws.close();
+    else if (!alive && (!ws || ws.readyState > 1)) { clearTimeout(retryTimer); retryTimer = null; connect(); }
+  });
+
+  function sendResize() {
+    if (!ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ type: "resize", rows: term.rows, cols: term.cols }));
+  }
+
+  term.onData((data) => {
+    // После подтверждения вернуться к новому экрану; во время чтения не мешать.
+    if (data.includes("\r")) term.scrollToBottom();
+    if (ws && ws.readyState === 1) {
+      ws.send(JSON.stringify({ type: "input", data }));
+    }
+  });
+
+  term.onResize(() => {
+    sendResize();
+  });
+
+  // Учитываем реальную видимую область, включая экранную клавиатуру.
+  // На iOS она может меняться без события resize у window.
+  function syncVisualViewport() {
+    if (!mobile.matches || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    document.body.style.height = `${vv.height}px`;
+    document.body.style.top = `${vv.offsetTop}px`;
+  }
+  if (window.visualViewport) {
+    const updateViewport = () => { syncVisualViewport(); fit(); };
+    window.visualViewport.addEventListener("resize", updateViewport);
+    window.visualViewport.addEventListener("scroll", updateViewport);
+  }
+  syncVisualViewport();
+  fit();
+
+  let resizeTimer = null;
+  let lastCols = term.cols;
+  window.addEventListener("resize", () => {
+    syncVisualViewport();
+    fit();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      sendResize();
+      // Если ширина изменилась заметно — предлагаем перезапуск, чтобы
+      // весь текст был свёрстан под новое окно.
+      if (Math.abs(term.cols - lastCols) >= 4 && alive) {
+        lastCols = term.cols;
+        showResizeHint();
+      }
+    }, 350);
+  });
+
+  function showResizeHint() {
+    const bar = document.getElementById("resizeHint");
+    bar.style.display = "flex";
+    clearTimeout(showResizeHint._t);
+    showResizeHint._t = setTimeout(() => { bar.style.display = "none"; }, 8000);
+  }
+
+  async function restartGame() {
+    const oldSession = sessionId;
+    sessionId = newSessionId();
+    sessionStorage.setItem("dnd-session-id", sessionId);
+    sessionStorage.removeItem("dnd-had-session");
+    hadSession = false;
+    clearTimeout(retryTimer); retryTimer = null;
+    const oldSocket = ws; ws = null; alive = false;
+    if (oldSocket) { try { oldSocket.close(); } catch (e) {} }
+    dot.className = "dot off";
+    connState.textContent = "возвращаемся в меню…";
+    clearJournal(); toggleJournal(false);
+    outputGeneration++; firstClear = true;
+    term.reset(); term.write("\x1b[2J\x1b[H\x1b[90mНачинаем новую игру…\x1b[0m\r\n");
+    // Завершаем только прежнюю партию этой вкладки; новая не ждёт сети.
+    fetch(new URL("/restart", serverOrigin), {method:"POST", headers:{"Content-Type":"application/json"},
+                        body:JSON.stringify({session:oldSession})}).catch(() => {});
+    connect();
+  }
+
+  document.getElementById("resizeRestart").onclick = restartGame;
+  document.getElementById("restart").onclick = restartGame;
+
+  const downloadButton = document.getElementById("downloadHtml");
+  if (location.protocol === "file:") downloadButton.style.display = "none";
+  downloadButton.addEventListener("click", async () => {
+    downloadButton.disabled = true;
+    downloadButton.textContent = "…";
+    try {
+      // В файле находятся стили и библиотеки; только сама игра работает на сервере.
+      const urls = ["/", "/static/xterm.css", "/static/xterm.js", "/static/xterm-addon-fit.js"];
+      const parts = await Promise.all(urls.map(async path => {
+        const response = await fetch(new URL(path, serverOrigin), {cache: "no-store"});
+        if (!response.ok) throw new Error("Не удалось получить файлы игры");
+        return response.text();
+      }));
+      let [html, css, xterm, fit] = parts;
+      const closeScript = "<" + "/script>";
+      const embedded = js => "<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n" + closeScript;
+      html = html.replace("__STANDALONE_SERVER_ORIGIN__", new URL(serverOrigin).origin)
+        .replace('<link rel="stylesheet" href="/static/xterm.css">', () => "<style>\n" + css + "\n</style>")
+        .replace('<script src="/static/xterm.js">' + closeScript, () => embedded(xterm))
+        .replace('<script src="/static/xterm-addon-fit.js">' + closeScript, () => embedded(fit));
+      const blobUrl = URL.createObjectURL(new Blob([html], {type: "text/html;charset=utf-8"}));
+      const link = document.createElement("a"); link.href = blobUrl;
+      link.download = "Podzemelye-i-pelmeni.html"; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+    } catch (error) {
+      alert("Не удалось скачать HTML. Проверь подключение к игре и попробуй ещё раз.");
+    } finally {
+      downloadButton.disabled = false;
+      downloadButton.textContent = "↓ HTML";
+    }
+  });
+
+  const mobileText = document.getElementById("mobileText");
+  mobileText.addEventListener("blur", () => setTimeout(fit, 350));
+  document.getElementById("mobileInput").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!alive || !ws || ws.readyState !== 1) {
+      connState.textContent = "переподключение…";
+      if (!ws || ws.readyState > 1) { clearTimeout(retryTimer); retryTimer = null; connect(); }
+      return; // Не теряем набранный ответ, пока связи нет.
+    }
+    const value = mobileText.value;
+    mobileText.value = "";
+    mobileText.blur(); // На телефоне клавиатура больше не закрывает текст после Enter.
+    term.scrollToBottom();
+    // Даём клавиатуре закрыться, чтобы новый экран сразу верстался
+    // под восстановленную высоту, а не под маленькое окно клавиатуры.
+    setTimeout(() => {
+      syncVisualViewport();
+      fit();
+      if (alive && ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: "input", data: value + "\r" }));
+      } else {
+        mobileText.value = value;
+        connState.textContent = "переподключение…";
+      }
+    }, 300);
+  });
+  document.getElementById("term").addEventListener("click", () => {
+    if (!mobile.matches) term.focus();
+  });
+
+  connect();
+})();
+</script>
+</body>
+</html>

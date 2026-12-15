@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>D21 — тёмная тема</title>
+<style>
+  html, body { margin:0; padding:0; background:#000; }
+  body {
+    background:#000; color:#e6e6e6;
+    font-family:"DejaVu Sans Mono","Consolas","Menlo",monospace;
+    padding:26px 20px 60px;
+  }
+  .wrap { max-width:1000px; margin:0 auto; }
+  h1 { font-size:20px; letter-spacing:.06em; color:#ffd75f; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:26px; }
+  h2 { font-size:13px; font-weight:600; color:#5fd7ff; letter-spacing:.04em;
+        margin:26px 0 8px; text-transform:uppercase; }
+  pre {
+    background:#000; border:1px solid #232323; border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:13px; line-height:1.45;
+    color:#e6e6e6; margin:0; box-shadow:0 0 0 1px #000 inset;
+  }
+  .hint { color:#666; font-size:12px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>D21: Подземелья и Пельмени — тёмная тема</h1>
+  <div class="sub">Реальный вывод игры на чёрном фоне. Терминал закрашивается ANSI-кодом фона (ESC[40m).</div>
+  <section>
+    <h2>Шаг 1 — сцена и панель героя</h2>
+    <pre>у неудачу: даёт +3 к следующему броску.
+   3. Духи концентрации — Восстанавливает 3 маны.
+<span style="font-weight:700">════════════════════════════════════════════════════════════════════════════════</span><span style="color:#e6e6e6">
+
+</span><span style="color:#ffd75f;font-weight:700">🏆 АЧИВКА РАЗБЛОКИРОВАНА: Первый шаг</span><span style="color:#e6e6e6">
+</span><span style="color:#ffd75f">   Сделать первый выбор в приключении.</span><span style="color:#e6e6e6">
+
+================================================================================
+
+
+</span><span style="color:#5fd7ff;font-weight:700">ШАГ 1/10 — Площадь Сырославля</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;font-weight:700">────────────────────────────────────────────────────────────────────────────────</span><span style="color:#e6e6e6">
+Ты стоишь на главной площади Сырославля. Над деревней висит небо без луны —
+точнее, луна есть, но её отражение пропало из Лунного Сыра, а это, как объяснил
+староста, «вообще ни в какие ворота».
+Коровы мычат в обратную сторону, дети играют в «похороны урожая», а из подвала у
+храма доносится подозрительное грибное хихиканье.
+
+Староста Пантелей машет тебе рукой. Где-то в темноте блеют грибные следы. Ворота
+деревни предательски скрипят.
+
+</span><span style="color:#e6e6e6;font-weight:700">════════════════════════════════════════════════════════════════════════════════</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;font-weight:700">👤 Мышь Тёмная</span><span style="color:#e6e6e6"> — </span><span style="color:#d18ee8">Вредная деваха</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">   Ядовитая улыбка и ещё более ядовитая помада.</span><span style="color:#e6e6e6">
+   </span><span style="color:#a6e22e">HP: 10/10</span><span style="color:#e6e6e6">   </span><span style="color:#7aa2f7">Мана: 7/7</span><span style="color:#e6e6e6">   </span><span style="color:#ffd75f">Удача: 11</span><span style="color:#e6e6e6">   </span><span style="color:#e6e6e6;opacity:.62">Шаг: 1/10</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">   Автомодификаторы: мод.HP=+2 мод.Мана=+1 мод.Удача=+3</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;font-weight:700">────────────────────────────────────────────────────────────────────────────────</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;font-weight:700">🎒 Инвентарь:</span><span style="color:#e6e6e6">
+   1. Помада-кислота — Наносит 3 урона врагу или помогает в споре.
+     Одноразовая.
+   2. Карманное зеркало — Отражает одну неудачу: даёт +3 к следующему броску.
+   3. Духи концентрации — Восстанавливает 3 маны.
+</span><span style="color:#e6e6e6;font-weight:700">════════════════════════════════════════════════════════════════════════════════</span><span style="color:#e6e6e6">
+
+</span><span style="color:#e6e6e6;font-weight:700">Что делаешь?</span><span style="color:#e6e6e6">
+  </span><span style="color:#5fd7ff">1.</span><span style="color:#e6e6e6"> Выслушать старосту и выпросить наставление
+  </span><span style="color:#5fd7ff">2.</span><span style="color:#e6e6e6"> Пойти по светящимся грибным следам
+  </span><span style="color:#5fd7ff">3.</span><span style="color:#e6e6e6"> Пнуть ворота и заорать в темноту: «ВЫХОДИ!»
+  </span><span style="color:#5fd7ff">4.</span><span style="color:#e6e6e6"> 🎒 Использовать предмет из инвентаря
+
+</span><span style="color:#e6e6e6;font-weight:700">🎲 Проверка: </span><span style="color:#e6e6e6">Убедить старосту, что ты — именно тот герой
+</span><span style="color:#e6e6e6;opacity:.62">Автоматический модификатор: МАНА +1 (применяется к броску d21)</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">Крутим барабан...</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">╔══════════════════════════════════════╗</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">          🎰  КАЗИНО D21  🎰          </span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">╠══════════════════════════════════════╣</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">║</span>┌─────</pre>
+  </section>
+  <section>
+    <h2>Проверка d21 — казино-слот</h2>
+    <pre>ает 3 маны.
+<span style="font-weight:700">════════════════════════════════════════════════════════════════════════════════</span><span style="color:#e6e6e6">
+
+</span><span style="color:#e6e6e6;font-weight:700">Что делаешь?</span><span style="color:#e6e6e6">
+  </span><span style="color:#5fd7ff">1.</span><span style="color:#e6e6e6"> Выслушать старосту и выпросить наставление
+  </span><span style="color:#5fd7ff">2.</span><span style="color:#e6e6e6"> Пойти по светящимся грибным следам
+  </span><span style="color:#5fd7ff">3.</span><span style="color:#e6e6e6"> Пнуть ворота и заорать в темноту: «ВЫХОДИ!»
+  </span><span style="color:#5fd7ff">4.</span><span style="color:#e6e6e6"> 🎒 Использовать предмет из инвентаря
+
+</span><span style="color:#e6e6e6;font-weight:700">🎲 Проверка: </span><span style="color:#e6e6e6">Убедить старосту, что ты — именно тот герой
+</span><span style="color:#e6e6e6;opacity:.62">Автоматический модификатор: МАНА +1 (применяется к броску d21)</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">Крутим барабан...</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">╔══════════════════════════════════════╗</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">          🎰  КАЗИНО D21  🎰          </span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">╠══════════════════════════════════════╣</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">┌───────┐ ┌───────┐ ┌───────┐         </span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">│  </span><span style="color:#5fd7ff;font-weight:700">15</span><span style="color:#e6e6e6">   │ │  </span><span style="color:#5fd7ff;font-weight:700">15</span><span style="color:#e6e6e6">   │ │  </span><span style="color:#5fd7ff;font-weight:700">15</span><span style="color:#e6e6e6">   │         </span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">└───────┘ └───────┘ └───────┘         </span><span style="color:#d18ee8;font-weight:700">║</span><span style="color:#e6e6e6">
+</span><span style="color:#d18ee8;font-weight:700">╚══════════════════════════════════════╝</span><span style="color:#e6e6e6">
+
+</span><span style="color:#e6e6e6;font-weight:700">Результат броска:</span><span style="color:#e6e6e6"> d21 = </span><span style="color:#e6e6e6;font-weight:700">15</span><span style="color:#e6e6e6">  |  модификатор (МАНА) = +1  |  ИТОГО = 16
+</span><span style="color:#e6e6e6;font-weight:700">Исход:</span><span style="color:#e6e6e6"> </span><span style="color:#a6e22e;font-weight:700">УСПЕХ</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">Шкала d21:</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">  1-2 крит.провал</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">  3-5 провал</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">  6-16 успех</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">  17-19 хорош.успех</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;opacity:.62">  20-21 крит.успех</span><span style="color:#e6e6e6">
+
+</span><span style="color:#e6e6e6">Пантелей впечатлён твоей речью и выдаёт благословлённую верёвку и мудрость:
+«Главное — не нюхай грибы». Мана слегка прибывает.
+
+</span><span style="color:#a6e22e">🎁 Получен предмет: Благословлённая верёвка</span><span style="color:#e6e6e6">
+
+================================================================================
+
+
+</span><span style="color:#5fd7ff;font-weight:700">ШАГ 2/10 — Лес Шепчущих Белок</span><span style="color:#e6e6e6">
+</span><span style="color:#e6e6e6;font-weight:700">────────────────────────────────────────────────────────────────────────────────</span>
+Лес начинается сразу за околицей и заканчивается представлен</pre>
+  </section>
+  <section>
+    <h2>Финал</h2>
+    <pre>т.успех<span style="color:#e6e6e6">
+
+</span><span style="color:#a6e22e;font-weight:700">Ты наносишь 13 урона!
+У Грибной Король: 0/26</span><span style="color:#e6e6e6">
+
+================================================================================
+
+
+</span><span style="color:#a6e22e;font-weight:700">🏆 Грибной Король ПОВЕРЖЕН!</span><span style="color:#e6e6e6">
+
+Корона со звоном катится по полу. Грибной Король оседает на трон и жалобно
+шелестит: «Ну и ладно. Ну и забирай свой сыр».
+
+</span><span style="color:#e6e6e6;font-weight:700">Король смотрит на тебя снизу вверх.</span><span style="color:#e6e6e6">
+
+================================================================================
+
+
+</span><span style="color:#ffd75f;font-weight:700">════════════════════════════════════════════════════════════════════════════════</span><span style="color:#e6e6e6">
+</span><span style="color:#ffd75f;font-weight:700">ФИНАЛ: Король на пенсии</span><span style="color:#e6e6e6">
+</span><span style="color:#ffd75f;font-weight:700">════════════════════════════════════════════════════════════════════════════════</span><span style="color:#e6e6e6">
+
+Ты не стал добивать Грибного Короля. Ты посадил его на маленький трон в углу
+подвала и объяснил, что править грибами можно и без похищения сыра. Он
+согласился — в основном потому, что под угрозой была его шляпка. Лунный Сыр
+вернулся в деревню, а в подземелье открылась первая в мире грибная сыроварня.
+
+Итог: </span><span style="color:#a6e22e">ВЫЖИЛ</span><span style="color:#e6e6e6">
+HP: 8/10 | Мана: 7/7 | Удача: 16
+Шагов пройдено: 10/10
+Предметов использовано: 0
+
+</span><span style="color:#ffd75f;font-weight:700">🏆 АЧИВКА РАЗБЛОКИРОВАНА: Сказочник</span><span style="color:#e6e6e6">
+</span><span style="color:#ffd75f">   Дойти до любого финала.</span><span style="color:#e6e6e6">
+
+</span><span style="color:#ffd75f;font-weight:700">🏆 АЧИВКА РАЗБЛОКИРОВАНА: Грибной король повержен</span><span style="color:#e6e6e6">
+</span><span style="color:#ffd75f">   Победить Грибного Короля и спасти лунный сыр.</span><span style="color:#e6e6e6">
+
+
+</span><span style="color:#e6e6e6;font-weight:700">🏆 Ачивки этой партии:</span><span style="color:#e6e6e6">
+  • </span><span style="color:#ffd75f">Джекпот! — Выбить критический успех на d21.</span><span style="color:#e6e6e6">
+  • </span><span style="color:#ffd75f">Первый шаг — Сделать первый выбор в приключении.</span><span style="color:#e6e6e6">
+  • </span><span style="color:#ffd75f">Сказочник — Дойти до любого финала.</span><span style="color:#e6e6e6">
+  • </span><span style="color:#ffd75f">Везунчик — Получить 3 успешных броска подряд.</span><span style="color:#e6e6e6">
+  • </span><span style="color:#ffd75f">Грибной король повержен — Победить Грибного Короля и спасти лунный сыр.</span>
+</pre>
+  </section>
+  <div class="hint">Светлая тема: <code>python3 main.py --light</code> или <code>DND_THEME=light</code></div>
+</div>
+</body>
+</html>
