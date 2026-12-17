@@ -23,8 +23,8 @@ OUTCOME_CRIT_SUCCESS = "crit_success"
 OUTCOME_LABELS = {
     OUTCOME_CRIT_FAIL: "КРИТИЧЕСКИЙ ПРОВАЛ",
     OUTCOME_FAIL: "ПРОВАЛ",
-    OUTCOME_SUCCESS: "УСПЕХ",
-    OUTCOME_GOOD_SUCCESS: "ХОРОШИЙ УСПЕХ",
+    OUTCOME_SUCCESS: "В притык повезло",
+    OUTCOME_GOOD_SUCCESS: "УСПЕХ",
     OUTCOME_CRIT_SUCCESS: "КРИТИЧЕСКИЙ УСПЕХ",
 }
 
@@ -403,10 +403,10 @@ def _print_tier_hint(raw: int) -> None:
     """Show the d21 tier table as a small hint (перенос по ширине окна)."""
     width = tu.screen_width()
     parts = [
-        "1-2 крит.провал",
-        "3-5 провал",
-        "6-16 успех",
-        "17-19 хорош.успех",
+        "1-3 крит.провал",
+        "4-7 провал",
+        "8-13 успех",
+        "14-19 хорош.успех",
         "20-21 крит.успех",
     ]
     one_line = f"Шкала d21: {' | '.join(parts)}"
